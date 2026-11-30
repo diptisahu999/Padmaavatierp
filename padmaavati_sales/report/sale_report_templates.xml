@@ -195,7 +195,7 @@
                                      style="font-size:9pt; color:#555;"><span t-out="line.name"/></div>
                             </td>
                             <td style="text-align:center; padding:18pt 2pt; border:1pt solid #cbd5e1; font-size:9pt;">
-                                <span t-out="line.hsn_code or line.product_id.hsn_code or '84484990'"/>
+                                <span t-out="line.hsn_code or line.product_id.hsn_code or ''"/>
                             </td>
                             <td style="text-align:center; padding:18pt 2pt; border:1pt solid #cbd5e1; font-size:9pt;">
                                 <span t-out="line.part_number or line.product_id.part_number or ''"/>
@@ -239,25 +239,26 @@
 
             <table style="width:100%; border-collapse:collapse; margin-bottom:8pt;">
                 <tr>
-                    <!-- Bank Details -->
+                    <!-- Bank Details (dynamic: only printed if real bank details are configured) -->
                     <td style="width:53%; vertical-align:top; padding-right:10pt;">
-                        <table style="width:100%; border-collapse:collapse; border:1.5pt solid #207e8a;">
+                        <t t-set="bank_info" t-value="doc._get_report_bank_details()"/>
+                        <table t-if="bank_info" style="width:100%; border-collapse:collapse; border:1.5pt solid #207e8a;">
                             <thead>
                                 <tr style="background:#207e8a; color:#fff; font-size:10pt; font-weight:bold;">
                                     <th colspan="2" style="padding:5pt 8pt; text-align:left; text-transform:uppercase;">BANK DETAILS</th>
                                 </tr>
                             </thead>
                             <tbody style="font-size:10pt; line-height:1.7;">
-                                <tr><td style="padding:4pt 8pt; color:#333; width:30%;"><strong>Bank:</strong></td>
-                                    <td style="padding:4pt 8pt;"><span t-out="doc.bank_name or 'State Bank of India'"/></td></tr>
-                                <tr><td style="padding:4pt 8pt; color:#333;"><strong>A/c Name:</strong></td>
-                                    <td style="padding:4pt 8pt;"><span t-out="doc.bank_account_name or 'Padmaavati Engineers LLP'"/></td></tr>
-                                <tr><td style="padding:4pt 8pt; color:#333;"><strong>A/c No.:</strong></td>
-                                    <td style="padding:4pt 8pt;"><span t-out="doc.bank_account_no or '1234567890123'"/></td></tr>
-                                <tr><td style="padding:4pt 8pt; color:#333;"><strong>IFSC:</strong></td>
-                                    <td style="padding:4pt 8pt;"><span t-out="doc.bank_ifsc or 'SBIN0001234'"/></td></tr>
-                                <tr><td style="padding:4pt 8pt; color:#333;"><strong>Branch:</strong></td>
-                                    <td style="padding:4pt 8pt;"><span t-out="doc.bank_branch or 'Surat Main'"/></td></tr>
+                                <tr t-if="bank_info.get('bank_name')"><td style="padding:4pt 8pt; color:#333; width:30%;"><strong>Bank:</strong></td>
+                                    <td style="padding:4pt 8pt;"><span t-out="bank_info['bank_name']"/></td></tr>
+                                <tr t-if="bank_info.get('account_name')"><td style="padding:4pt 8pt; color:#333;"><strong>A/c Name:</strong></td>
+                                    <td style="padding:4pt 8pt;"><span t-out="bank_info['account_name']"/></td></tr>
+                                <tr t-if="bank_info.get('account_no')"><td style="padding:4pt 8pt; color:#333;"><strong>A/c No.:</strong></td>
+                                    <td style="padding:4pt 8pt;"><span t-out="bank_info['account_no']"/></td></tr>
+                                <tr t-if="bank_info.get('ifsc')"><td style="padding:4pt 8pt; color:#333;"><strong>IFSC:</strong></td>
+                                    <td style="padding:4pt 8pt;"><span t-out="bank_info['ifsc']"/></td></tr>
+                                <tr t-if="bank_info.get('branch')"><td style="padding:4pt 8pt; color:#333;"><strong>Branch:</strong></td>
+                                    <td style="padding:4pt 8pt;"><span t-out="bank_info['branch']"/></td></tr>
                             </tbody>
                         </table>
                     </td>
@@ -321,60 +322,7 @@
                 Amount in words: <span t-out="doc._get_report_amount_in_words()"/>
             </div>
 
-            <!-- ═══ 6. HSN / GST BREAKUP ═══ -->
-            <table t-if="gst_summary['total_tax'] &gt; 0" style="width:100%; border-collapse:collapse; margin-bottom:8pt; font-size:10pt;">
-                <thead>
-                    <tr style="background:#173b5e; color:#fff; font-weight:bold; text-align:center;">
-                        <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:14%;">HSN Code</th>
-                        <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:18%; text-align:right;">Taxable Value (Rs.)</th>
-                        <t t-if="gst_summary['is_interstate']">
-                            <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:24%;">IGST Rate</th>
-                            <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:24%; text-align:right;">IGST Amount (Rs.)</th>
-                        </t>
-                        <t t-else="">
-                            <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:12%;">CGST Rate</th>
-                            <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:16%; text-align:right;">CGST Amount (Rs.)</th>
-                            <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:12%;">SGST Rate</th>
-                            <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:16%; text-align:right;">SGST Amount (Rs.)</th>
-                        </t>
-                        <th style="padding:5pt 5pt; border:1pt solid #173b5e; width:16%; text-align:right;">Total Tax (Rs.)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <t t-foreach="gst_summary['rows']" t-as="r">
-                        <tr>
-                            <td style="padding:5pt 5pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['hsn_code']"/></td>
-                            <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['taxable_value_fmt']"/></td>
-                            <t t-if="gst_summary['is_interstate']">
-                                <td style="padding:5pt 5pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['igst_rate']"/></td>
-                                <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['igst_amount_fmt']"/></td>
-                            </t>
-                            <t t-else="">
-                                <td style="padding:5pt 5pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['cgst_rate']"/></td>
-                                <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['cgst_amount_fmt']"/></td>
-                                <td style="padding:5pt 5pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['sgst_rate']"/></td>
-                                <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['sgst_amount_fmt']"/></td>
-                            </t>
-                            <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['total_tax_fmt']"/></td>
-                        </tr>
-                    </t>
-                    <tr style="font-weight:bold; background:#f1f5f9; border-top:1pt solid #173b5e;">
-                        <td style="padding:5pt 5pt; text-align:center; border:1pt solid #cbd5e1;">Total</td>
-                        <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="gst_summary['total_taxable_fmt']"/></td>
-                        <t t-if="gst_summary['is_interstate']">
-                            <td style="padding:5pt 5pt; border:1pt solid #cbd5e1;"></td>
-                            <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="gst_summary['total_igst_fmt']"/></td>
-                        </t>
-                        <t t-else="">
-                            <td style="padding:5pt 5pt; border:1pt solid #cbd5e1;"></td>
-                            <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="gst_summary['total_cgst_fmt']"/></td>
-                            <td style="padding:5pt 5pt; border:1pt solid #cbd5e1;"></td>
-                            <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="gst_summary['total_sgst_fmt']"/></td>
-                        </t>
-                        <td style="padding:5pt 5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="gst_summary['total_tax_fmt']"/></td>
-                    </tr>
-                </tbody>
-            </table>
+
 
             <!-- ═══ 7. TERMS &amp; CONDITIONS ═══ -->
             <div style="border:1.5pt solid #207e8a; margin-bottom:10pt;">

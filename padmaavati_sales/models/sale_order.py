@@ -127,32 +127,54 @@ class SaleOrder(models.Model):
         help='Applicable GST rate on freight charges',
     )
 
-    # Bank Details for document printing
+    # Bank Details for document printing (dynamic - no static dummy defaults)
     bank_name = fields.Char(
         string='Bank Name',
-        default='State Bank of India',
         help='Bank name printed on documents',
     )
     bank_account_name = fields.Char(
         string='A/c Name',
-        default='Padmaavati Engineers LLP',
         help='Account holder name printed on documents',
     )
     bank_account_no = fields.Char(
         string='A/c No.',
-        default='1234567890123',
         help='Bank account number printed on documents',
     )
     bank_ifsc = fields.Char(
         string='IFSC Code',
-        default='SBIN0001234',
         help='Bank IFSC code printed on documents',
     )
     bank_branch = fields.Char(
         string='Branch',
-        default='Surat Main',
         help='Bank branch name printed on documents',
     )
+
+    def _get_report_bank_details(self):
+        """Return dynamic bank details if configured, otherwise None (never return static dummy data)."""
+        self.ensure_one()
+        # 1. Custom bank details entered on this sale order
+        if self.bank_name or self.bank_account_no:
+            # Ignore old static dummy value if lingering
+            if self.bank_account_no != '1234567890123':
+                return {
+                    'bank_name': self.bank_name or '',
+                    'account_name': self.bank_account_name or self.company_id.name or '',
+                    'account_no': self.bank_account_no or '',
+                    'ifsc': self.bank_ifsc or '',
+                    'branch': self.bank_branch or '',
+                }
+        # 2. Company's registered bank accounts in Odoo
+        company_banks = self.company_id.partner_id.bank_ids
+        if company_banks:
+            b = company_banks[0]
+            return {
+                'bank_name': b.bank_id.name or '',
+                'account_name': b.acc_holder_name or self.company_id.name or '',
+                'account_no': b.acc_number or '',
+                'ifsc': b.bank_id.bic or '',
+                'branch': b.bank_id.city or b.bank_id.street or '',
+            }
+        return None
 
     @api.depends('order_line.price_unit', 'order_line.product_uom_qty', 'order_line.discount', 'cash_discount_percent')
     def _compute_cash_discount_amount(self):
