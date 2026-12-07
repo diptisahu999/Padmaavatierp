@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="padmaavati_report_saleorder_document_dynamic_columns"
+              inherit_id="padmaavati_sales.padmaavati_report_saleorder_document"
+              priority="20">
+        <xpath expr="//table[thead/tr/th[contains(., 'Item Name')]]" position="replace">
+            <!-- ═══ 3. LINE ITEMS TABLE (dynamic columns synced from Order Lines view) ═══ -->
+            <t t-set="report_cols" t-value="doc._get_report_line_columns(is_proforma=is_proforma)"/>
+            <t t-set="has_image_col" t-value="any(c['key'] == 'product_image' for c in report_cols)"/>
+            <t t-set="cell_pad" t-value="'18pt 2pt' if has_image_col else '7pt 3pt'"/>
+            <t t-set="cell_pad_lr" t-value="'18pt 5pt' if has_image_col else '7pt 5pt'"/>
+
+            <table style="width:100%; border-collapse:collapse; margin-bottom:8pt;">
+                <thead>
+                    <tr style="background:#173b5e; color:#fff; font-size:9.5pt; font-weight:bold;
+                                vertical-align:middle;">
+                        <t t-foreach="report_cols" t-as="col">
+                            <th t-attf-style="width:{{ col['width'] }}%; padding:6pt 2pt; border:1pt solid #173b5e; text-align:{{ col['align'] }};">
+                                <t t-out="col['label_html']"/>
+                            </th>
+                        </t>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-set="sr_no" t-value="0"/>
+                    <t t-foreach="doc.order_line.filtered(lambda l: not l.display_type)" t-as="line">
+                        <t t-set="sr_no" t-value="sr_no + 1"/>
+                        <tr style="font-size:10pt; border-bottom:1pt solid #cbd5e1; vertical-align:middle;">
+                            <t t-foreach="report_cols" t-as="col">
+                                <td t-if="col['key'] == 'sr_no'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1;">
+                                    <span t-out="sr_no"/>
+                                </td>
+                                <td t-elif="col['key'] == 'sap_code'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1; font-size:9pt;">
+                                    <span t-out="line.sap_code or line.product_id.sap_code or ''"/>
+                                </td>
+                                <td t-elif="col['key'] == 'product_image'" style="text-align:center; padding:6pt 2pt; border:1pt solid #cbd5e1;">
+                                    <t t-if="line.product_image or line.product_id.image_128 or line.product_id.image_1920">
+                                        <img t-att-src="image_data_uri(line.product_image or line.product_id.image_128 or line.product_id.image_1920)"
+                                             style="max-height:44pt; max-width:44pt; object-fit:contain; display:inline-block;"/>
+                                    </t>
+                                </td>
+                                <td t-elif="col['key'] == 'item_name'" t-attf-style="text-align:left; padding:{{ cell_pad_lr }}; border:1pt solid #cbd5e1;">
+                                    <t t-if="col['show_product']">
+                                        <t t-set="prod_label" t-value="(line.product_id.display_name if col['show_variant'] else line.product_id.name) or line.name"/>
+                                        <div style="font-weight:bold; font-size:10pt;"><span t-out="prod_label"/></div>
+                                        <div t-if="col['show_description'] and line.name and line.name != line.product_id.name and line.name != line.product_id.display_name"
+                                             style="font-size:9pt; color:#555;"><span t-out="line.name"/></div>
+                                    </t>
+                                    <t t-elif="col['show_description']">
+                                        <div style="font-size:9.5pt;"><span t-out="line.name"/></div>
+                                    </t>
+                                </td>
+                                <td t-elif="col['key'] == 'hsn_code'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1; font-size:9pt;">
+                                    <span t-out="line.hsn_code or line.product_id.hsn_code or ''"/>
+                                </td>
+                                <td t-elif="col['key'] == 'part_number'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1; font-size:9pt;">
+                                    <span t-out="line.part_number or line.product_id.part_number or ''"/>
+                                </td>
+                                <td t-elif="col['key'] == 'qty'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1;">
+                                    <span t-out="'%g' % line.product_uom_qty if line.product_uom_qty else '0'"/>
+                                </td>
+                                <td t-elif="col['key'] == 'qty_delivered'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1;">
+                                    <span t-out="'%g' % line.qty_delivered if line.qty_delivered else '0'"/>
+                                </td>
+                                <td t-elif="col['key'] == 'qty_invoiced'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1;">
+                                    <span t-out="'%g' % line.qty_invoiced if line.qty_invoiced else '0'"/>
+                                </td>
+                                <td t-elif="col['key'] == 'product_uom_id'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1;">
+                                    <span t-out="line.product_uom_id.name or 'Nos'"/>
+                                </td>
+                                <td t-elif="col['key'] == 'customer_lead'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1; font-size:9pt;">
+                                    <span t-if="line.customer_lead" t-out="'%g d' % line.customer_lead"/>
+                                    <span t-else="">-</span>
+                                </td>
+                                <td t-elif="col['key'] == 'price_unit'" t-attf-style="text-align:right; padding:{{ cell_pad_lr }}; border:1pt solid #cbd5e1;">
+                                    <span t-out="doc.format_inr(line.price_unit)"/>
+                                </td>
+                                <td t-elif="col['key'] == 'discount'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1;">
+                                    <span t-if="line.discount" t-out="'%g' % line.discount + '%'"/>
+                                    <span t-else="">-</span>
+                                </td>
+                                <td t-elif="col['key'] == 'weight_per_nos'" t-attf-style="text-align:right; padding:{{ cell_pad }}; border:1pt solid #cbd5e1; font-size:9pt;">
+                                    <span t-if="line.weight_per_nos" t-out="'%.3f' % line.weight_per_nos"/>
+                                </td>
+                                <td t-elif="col['key'] == 'total_weight'" t-attf-style="text-align:right; padding:{{ cell_pad }}; border:1pt solid #cbd5e1; font-size:9pt;">
+                                    <span t-if="line.total_weight" t-out="'%.3f' % line.total_weight"/>
+                                </td>
+                                <td t-elif="col['key'] == 'tax_ids'" t-attf-style="text-align:center; padding:{{ cell_pad }}; border:1pt solid #cbd5e1;">
+                                    <t t-set="line_tax" t-value="line._get_line_tax_rate()"/>
+                                    <span t-if="line_tax &gt; 0" t-out="'%g' % line_tax + '%'"/>
+                                    <span t-else="">-</span>
+                                </td>
+                                <td t-elif="col['key'] == 'tax_incl'" t-attf-style="text-align:right; padding:{{ cell_pad_lr }}; border:1pt solid #cbd5e1;">
+                                    <span t-out="doc.format_inr(line.price_total)"/>
+                                </td>
+                                <td t-elif="col['key'] == 'tax_excl'" t-attf-style="text-align:right; padding:{{ cell_pad_lr }}; border:1pt solid #cbd5e1;">
+                                    <span t-out="doc.format_inr(line.price_subtotal)"/>
+                                </td>
+                                <td t-elif="col['key'] == 'line_total'" t-attf-style="text-align:right; padding:{{ cell_pad_lr }}; font-weight:bold; border:1pt solid #cbd5e1;">
+                                    <span t-out="doc.format_inr(line._get_line_total_with_tax())"/>
+                                </td>
+                            </t>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </xpath>
+    </template>
+</odoo>
