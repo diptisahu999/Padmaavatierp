@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Restrict Apps menus strictly to users granted custom_rights.group_access_app -->
+    <record id="base.menu_management" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('custom_rights.group_access_app')])]"/>
+    </record>
+    <record id="base.menu_apps" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('custom_rights.group_access_app')])]"/>
+    </record>
+    <record id="base.menu_module_tree" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('custom_rights.group_access_app')])]"/>
+    </record>
+</odoo>

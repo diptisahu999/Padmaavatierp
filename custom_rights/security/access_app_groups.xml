@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_access_app" model="res.groups">
+        <field name="name">Access App</field>
+        <field name="comment">Users in this group can view and access the Apps module.</field>
+    </record>
+</odoo>
