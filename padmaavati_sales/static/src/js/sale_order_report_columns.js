@@ -13,7 +13,13 @@ patch(SaleOrderLineListRenderer.prototype, {
         this._onWindowFocus = () => {
             this._loadSharedOptionalColumns(this.props.list, true);
         };
-        browser.addEventListener("focus", this._onWindowFocus);
+        this._onVisibilityChange = () => {
+            if (document.visibilityState === "visible") {
+                this._loadSharedOptionalColumns(this.props.list, true);
+            }
+        };
+        window.addEventListener("focus", this._onWindowFocus);
+        document.addEventListener("visibilitychange", this._onVisibilityChange);
         onWillStart(async () => {
             await this._loadSharedOptionalColumns(this.props.list, false);
         });
@@ -21,7 +27,8 @@ patch(SaleOrderLineListRenderer.prototype, {
             await this._loadSharedOptionalColumns(nextProps.list, false);
         });
         onWillUnmount(() => {
-            browser.removeEventListener("focus", this._onWindowFocus);
+            window.removeEventListener("focus", this._onWindowFocus);
+            document.removeEventListener("visibilitychange", this._onVisibilityChange);
         });
     },
 
@@ -57,6 +64,12 @@ patch(SaleOrderLineListRenderer.prototype, {
             }
         }
         if (changed) {
+            if (this.keyOptionalFields) {
+                const activeNames = this.allColumns
+                    .filter((col) => col.type === "field" && col.optional && this.optionalActiveFields[col.name])
+                    .map((col) => col.name);
+                browser.localStorage.setItem(this.keyOptionalFields, activeNames.join(","));
+            }
             if (this.state && "columns" in this.state && typeof this.getActiveColumns === "function") {
                 this.state.columns = this.getActiveColumns(listModel || this.props.list);
             }
@@ -83,8 +96,8 @@ patch(SaleOrderLineListRenderer.prototype, {
             } else {
                 await this._syncReportOptionalColumns(true);
             }
-        } catch {
-            // Ignore RPC errors so the form still opens cleanly
+        } catch (err) {
+            console.warn("Failed to load shared Order Lines columns:", err);
         }
     },
 
