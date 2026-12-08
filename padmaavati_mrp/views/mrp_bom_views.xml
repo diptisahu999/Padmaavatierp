@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Inherit Bill of Materials Form to display Material Price on Component lines -->
+    <!-- Inherit Bill of Materials Form to display Material Price, Line Total Cost, and BoM Cost Summary -->
     <record id="mrp_bom_form_view_inherit_material_price" model="ir.ui.view">
         <field name="name">mrp.bom.form.inherit.material.price</field>
         <field name="model">mrp.bom</field>
@@ -9,6 +9,27 @@
             <xpath expr="//field[@name='bom_line_ids']//list//field[@name='product_qty']" position="before">
                 <field name="currency_id" column_invisible="True"/>
                 <field name="material_price" string="Cost" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='bom_line_ids']//list//field[@name='product_uom_id']" position="after">
+                <field name="total_cost" string="Total Cost" optional="show" sum="Total Cost" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='bom_line_ids']" position="after">
+                <group name="bom_cost_footer" col="6" class="mt-2 mt-md-0">
+                    <group colspan="4">
+                        <div colspan="2">
+                            <button name="action_recompute_costs"
+                                    type="object"
+                                    string="Recompute Costs"
+                                    icon="fa-refresh"
+                                    class="btn-secondary"/>
+                        </div>
+                    </group>
+                    <group class="oe_subtotal_footer" colspan="2" name="bom_total_cost">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="total_bom_cost"/>
+                        <field name="cost_per_unit" class="oe_subtotal_footer_separator"/>
+                    </group>
+                </group>
             </xpath>
         </field>
     </record>
