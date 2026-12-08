@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { onWillStart, onWillUpdateProps } from "@odoo/owl";
+import { onWillStart, onWillUpdateProps, onWillUnmount } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { patch } from "@web/core/utils/patch";
 import { SaleOrderLineListRenderer } from "@sale/js/sale_order_line_field/sale_order_line_field";
@@ -10,12 +10,23 @@ const STORAGE_KEY = "padmaavati_sales.sale_order_line_columns";
 patch(SaleOrderLineListRenderer.prototype, {
     setup() {
         super.setup(...arguments);
+        this._onWindowFocus = () => {
+            this._loadSharedOptionalColumns(this.props.list, true);
+        };
+        browser.addEventListener("focus", this._onWindowFocus);
         onWillStart(async () => {
-            await this._loadSharedOptionalColumns(this.props.list);
+            await this._loadSharedOptionalColumns(this.props.list, false);
         });
         onWillUpdateProps(async (nextProps) => {
-            await this._loadSharedOptionalColumns(nextProps.list);
+            await this._loadSharedOptionalColumns(nextProps.list, false);
         });
+        onWillUnmount(() => {
+            browser.removeEventListener("focus", this._onWindowFocus);
+        });
+    },
+
+    _getOrmService() {
+        return this.orm || this.env.services.orm;
     },
 
     async toggleOptionalField(fieldName) {
@@ -28,7 +39,7 @@ patch(SaleOrderLineListRenderer.prototype, {
         await this._syncReportOptionalColumns(true);
     },
 
-    _applyOptionalColumns(serverCols, listModel) {
+    _applyOptionalColumns(serverCols, listModel, triggerRender) {
         if (!serverCols || typeof serverCols !== "object") {
             return;
         }
@@ -45,20 +56,26 @@ patch(SaleOrderLineListRenderer.prototype, {
                 }
             }
         }
-        if (changed && this.state && "columns" in this.state && typeof this.getActiveColumns === "function") {
-            this.state.columns = this.getActiveColumns(listModel || this.props.list);
+        if (changed) {
+            if (this.state && "columns" in this.state && typeof this.getActiveColumns === "function") {
+                this.state.columns = this.getActiveColumns(listModel || this.props.list);
+            }
+            if (triggerRender) {
+                this.render();
+            }
         }
     },
 
-    async _loadSharedOptionalColumns(listModel) {
+    async _loadSharedOptionalColumns(listModel, triggerRender = false) {
         const targetList = listModel || this.props.list;
         if (targetList?.resModel !== "sale.order.line") {
             return;
         }
         try {
-            const serverCols = await this.orm.call("sale.order", "get_report_optional_columns", []);
+            const orm = this._getOrmService();
+            const serverCols = await orm.call("sale.order", "get_report_optional_columns", []);
             if (serverCols && Object.keys(serverCols).length > 0) {
-                this._applyOptionalColumns(serverCols, targetList);
+                this._applyOptionalColumns(serverCols, targetList, triggerRender);
                 browser.localStorage.setItem(
                     STORAGE_KEY,
                     JSON.stringify(this._getVisibleOptionalColumnsPayload())
@@ -98,7 +115,7 @@ patch(SaleOrderLineListRenderer.prototype, {
         browser.localStorage.setItem(STORAGE_KEY, serialized);
 
         if (forceRpc || previous !== serialized) {
-            await this.orm.call("sale.order", "set_report_optional_columns", [cols]).catch(() => {});
+            await this._getOrmService().call("sale.order", "set_report_optional_columns", [cols]).catch(() => {});
         }
     },
 });
