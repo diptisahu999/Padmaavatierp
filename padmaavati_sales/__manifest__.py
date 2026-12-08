@@ -14,6 +14,7 @@
         'security/ir.model.access.csv',
         'report/sale_report_templates.xml',
         'report/sale_report_dynamic_columns.xml',
+        'report/invoice_report_templates.xml',
         'report/ir_actions_report.xml',
         'views/product_views.xml',
         'views/sale_order_views.xml',

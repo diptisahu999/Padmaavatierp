@@ -375,6 +375,25 @@ class SaleOrder(models.Model):
     def format_inr(self, val):
         return format_inr(val)
 
+    def _prepare_invoice(self):
+        vals = super()._prepare_invoice()
+        vals.update({
+            'lr_no': self.lr_no,
+            'lr_date': self.lr_date,
+            'terms_of_delivery': self.terms_of_delivery,
+            'payment_terms_note': self.payment_terms_note,
+            'cash_discount_percent': self.cash_discount_percent,
+            'cash_discount_amount': self.cash_discount_amount,
+            'freight_amount': self.freight_amount,
+            'freight_tax_rate': self.freight_tax_rate,
+            'bank_name': self.bank_name,
+            'bank_account_name': self.bank_account_name,
+            'bank_account_no': self.bank_account_no,
+            'bank_ifsc': self.bank_ifsc,
+            'bank_branch': self.bank_branch,
+        })
+        return vals
+
 
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
@@ -429,3 +448,22 @@ class SaleOrderLine(models.Model):
 
     def format_inr(self, val):
         return format_inr(val)
+
+    def _prepare_invoice(self):
+        vals = super()._prepare_invoice()
+        vals.update({
+            'lr_no': self.lr_no,
+            'lr_date': self.lr_date,
+            'terms_of_delivery': self.terms_of_delivery,
+            'payment_terms_note': self.payment_terms_note,
+            'cash_discount_percent': self.cash_discount_percent,
+            'cash_discount_amount': self.cash_discount_amount,
+            'freight_amount': self.freight_amount,
+            'freight_tax_rate': self.freight_tax_rate,
+            'bank_name': self.bank_name,
+            'bank_account_name': self.bank_account_name,
+            'bank_account_no': self.bank_account_no,
+            'bank_ifsc': self.bank_ifsc,
+            'bank_branch': self.bank_branch,
+        })
+        return vals

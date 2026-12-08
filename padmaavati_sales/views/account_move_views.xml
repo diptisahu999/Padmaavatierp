@@ -8,7 +8,37 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='invoice_line_ids']//list//field[@name='product_id']" position="after">
                 <field name="sap_code" optional="show"/>
+                <field name="hsn_code" optional="show"/>
                 <field name="part_number" optional="show"/>
+            </xpath>
+            <xpath expr="//page[@name='other_info']" position="after">
+                <page string="Invoice Print Details" name="padmaavati_invoice_print" invisible="move_type not in ('out_invoice', 'out_refund')">
+                    <group>
+                        <group string="Dispatch &amp; Payment Details">
+                            <field name="lr_no"/>
+                            <field name="lr_date"/>
+                            <field name="terms_of_delivery"/>
+                            <field name="payment_terms_note"/>
+                        </group>
+                        <group string="Discounts &amp; Freight">
+                            <field name="cash_discount_percent"/>
+                            <field name="cash_discount_amount"/>
+                            <field name="freight_amount"/>
+                            <field name="freight_tax_rate"/>
+                        </group>
+                    </group>
+                    <group string="Document Bank Details Override (Optional — leave blank to use Company Bank Account)">
+                        <group>
+                            <field name="bank_name"/>
+                            <field name="bank_account_name"/>
+                            <field name="bank_account_no"/>
+                        </group>
+                        <group>
+                            <field name="bank_ifsc"/>
+                            <field name="bank_branch"/>
+                        </group>
+                    </group>
+                </page>
             </xpath>
         </field>
     </record>
