@@ -135,7 +135,7 @@
                                 text-align:center; vertical-align:middle;">
                         <th style="width:4%;  padding:6pt 2pt; border:1pt solid #173b5e;">Sr.<br/>No.</th>
                         <th style="width:7%;  padding:6pt 2pt; border:1pt solid #173b5e;">SAP<br/>Code</th>
-                        <th style="width:7%;  padding:6pt 2pt; border:1pt solid #173b5e;">Item<br/>Image</th>
+                        <!-- <th style="width:7%;  padding:6pt 2pt; border:1pt solid #173b5e;">Item<br/>Image</th> -->
                         <th style="width:19%; padding:6pt 4pt; border:1pt solid #173b5e; text-align:left;">Item Name</th>
                         <th style="width:8%;  padding:6pt 2pt; border:1pt solid #173b5e;">HSN<br/>Code</th>
                         <th style="width:9%;  padding:6pt 2pt; border:1pt solid #173b5e;">Part No.</th>
@@ -160,12 +160,12 @@
                             <td style="text-align:center; padding:18pt 2pt; border:1pt solid #cbd5e1; font-size:9pt;">
                                 <span t-out="line.sap_code or line.product_id.sap_code or ''"/>
                             </td>
-                            <td style="text-align:center; padding:6pt 2pt; border:1pt solid #cbd5e1;">
+                            <!-- <td style="text-align:center; padding:6pt 2pt; border:1pt solid #cbd5e1;">
                                 <t t-if="line.product_image or line.product_id.image_128 or line.product_id.image_1920">
                                     <img t-att-src="image_data_uri(line.product_image or line.product_id.image_128 or line.product_id.image_1920)"
                                          style="max-height:44pt; max-width:44pt; object-fit:contain; display:inline-block;"/>
                                 </t>
-                            </td>
+                            </td> -->
                             <td style="text-align:left; padding:18pt 5pt; border:1pt solid #cbd5e1;">
                                 <div style="font-weight:bold; font-size:10pt;"><span t-out="line.product_id.name or line.name"/></div>
                                 <div t-if="line.name and line.name != line.product_id.name and line.name != line.product_id.display_name"
