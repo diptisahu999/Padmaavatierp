@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tally_contact_import_wizard_form" model="ir.ui.view">
+        <field name="name">padmaavati.tally.contact.import.wizard.form</field>
+        <field name="model">padmaavati.tally.contact.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Tally Contacts">
+                <group>
+                    <field name="file_data" filename="file_name"/>
+                    <field name="file_name" invisible="1"/>
+                    <field name="party_type"/>
+                    <field name="update_existing"/>
+                </group>
+                <div class="text-muted small mb-2">
+                    Leave the file empty to re-import the bundled Tally Sundry Debtors Excel file, or upload any new Tally Party GSTIN/UIN (.xlsx) export.
+                </div>
+                <group string="Result" invisible="not result_summary">
+                    <field name="result_summary" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_import_contacts"
+                            string="Import Contacts"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tally_contact_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Tally Contacts</field>
+        <field name="res_model">padmaavati.tally.contact.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_tally_contact_import"
+              name="Import Tally Contacts"
+              parent="contacts.res_partner_menu_config"
+              action="action_tally_contact_import_wizard"
+              sequence="90"/>
+</odoo>
