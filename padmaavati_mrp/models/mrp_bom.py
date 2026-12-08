@@ -70,7 +70,7 @@ class MrpBomLine(models.Model):
         help='Component unit cost price (from Product Cost / standard_price)',
     )
     total_cost = fields.Monetary(
-        string='Total Cost',
+        string='Total',
         currency_field='currency_id',
         compute='_compute_total_cost',
         help='Total component cost (Cost x Quantity)',

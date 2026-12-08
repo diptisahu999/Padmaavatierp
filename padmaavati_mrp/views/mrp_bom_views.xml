@@ -11,7 +11,7 @@
                 <field name="material_price" string="Cost" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='bom_line_ids']//list//field[@name='product_uom_id']" position="after">
-                <field name="total_cost" string="Total Cost" optional="show" sum="Total Cost" readonly="1"/>
+                <field name="total_cost" string="Total" optional="show" sum="Total" readonly="1"/>
             </xpath>
             <xpath expr="//field[@name='bom_line_ids']" position="after">
                 <group name="bom_cost_footer" col="6" class="mt-2 mt-md-0">
