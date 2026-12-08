@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Access App toggle inside the User Form (Access Rights -> Custom Rights) -->
+    <record id="view_users_form_inherit_access_app" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.access.app</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="custom_rights.view_users_form_inherit_custom_rights_base"/>
+        <field name="priority" eval="60"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_custom_rights']" position="inside">
+                <field name="access_app" widget="boolean_toggle" groups="base.group_system"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Access App toggle in Simplified User Creation Form -->
+    <record id="view_users_simple_form_inherit_access_app" model="ir.ui.view">
+        <field name="name">res.users.simple.form.inherit.access.app</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_simple_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='access_groups']" position="before">
+                <group string="Custom Rights" groups="base.group_system">
+                    <field name="access_app" widget="boolean_toggle"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

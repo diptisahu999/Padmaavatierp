@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shared Custom Rights section directly inside the Access Rights tab on User Form -->
+    <record id="view_users_form_inherit_custom_rights_base" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.custom.rights.base</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="priority" eval="50"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']/group[1]" position="after">
+                <group name="group_custom_rights" string="Custom Rights" invisible="share" groups="base.group_system"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

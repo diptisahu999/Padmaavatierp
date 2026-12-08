@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ir_module_category_access_app,ir_module_category access_app,base.model_ir_module_category,custom_rights.group_access_app,1,0,0,0
+access_ir_module_module_access_app,ir_module_module access_app,base.model_ir_module_module,custom_rights.group_access_app,1,0,0,0
+access_ir_module_module_dependency_access_app,ir_module_module_dependency access_app,base.model_ir_module_module_dependency,custom_rights.group_access_app,1,0,0,0
+access_ir_module_module_exclusion_access_app,ir_module_module_exclusion access_app,base.model_ir_module_module_exclusion,custom_rights.group_access_app,1,0,0,0
