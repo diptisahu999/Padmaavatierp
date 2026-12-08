@@ -6,3 +6,4 @@ from . import product_image_preview
 from . import sale_order_weight
 from . import product_rate_history_wizard
 from . import sale_order_rates
+from . import sale_order_report_columns
