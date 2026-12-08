@@ -4,6 +4,7 @@ from markupsafe import Markup
 from odoo import models, api
 
 REPORT_COLUMN_PARAM_PREFIX = 'padmaavati_sales.so_line_cols.'
+GLOBAL_REPORT_COLUMN_PARAM = 'padmaavati_sales.so_line_cols.global'
 
 DEFAULT_REPORT_LINE_COLUMNS = {
     'product_id': False,
@@ -30,21 +31,39 @@ class SaleOrderReportColumns(models.Model):
     _inherit = 'sale.order'
 
     @api.model
+    def get_report_optional_columns(self):
+        """Return globally shared Order Lines optional column visibility flags."""
+        icp = self.env['ir.config_parameter'].sudo()
+        raw = icp.get_param(GLOBAL_REPORT_COLUMN_PARAM)
+        if not raw:
+            raw = icp.get_param(f'{REPORT_COLUMN_PARAM_PREFIX}{self.env.uid}')
+        if not raw:
+            return {}
+        try:
+            saved = json.loads(raw)
+            if isinstance(saved, dict):
+                return {str(key): bool(val) for key, val in saved.items()}
+        except (ValueError, TypeError):
+            pass
+        return {}
+
+    @api.model
     def set_report_optional_columns(self, columns):
-        """Persist the user's selected Order Lines optional columns for PDF reports."""
+        """Persist Order Lines optional columns globally across all PCs and PDF reports."""
         if not isinstance(columns, dict):
             return False
         cleaned = {
             str(key): bool(val)
             for key, val in columns.items()
-            if key in DEFAULT_REPORT_LINE_COLUMNS
         }
-        param_key = f'{REPORT_COLUMN_PARAM_PREFIX}{self.env.uid}'
-        self.env['ir.config_parameter'].sudo().set_param(param_key, json.dumps(cleaned))
+        payload = json.dumps(cleaned)
+        icp = self.env['ir.config_parameter'].sudo()
+        icp.set_param(GLOBAL_REPORT_COLUMN_PARAM, payload)
+        icp.set_param(f'{REPORT_COLUMN_PARAM_PREFIX}{self.env.uid}', payload)
         return True
 
     def _get_report_selected_columns(self):
-        """Return active Order Lines column flags from report context or saved user preference."""
+        """Return active Order Lines column flags from report context or shared server preference."""
         self.ensure_one()
         cols = dict(DEFAULT_REPORT_LINE_COLUMNS)
 
@@ -56,7 +75,9 @@ class SaleOrderReportColumns(models.Model):
             return cols
 
         icp = self.env['ir.config_parameter'].sudo()
-        raw = icp.get_param(f'{REPORT_COLUMN_PARAM_PREFIX}{self.env.uid}')
+        raw = icp.get_param(GLOBAL_REPORT_COLUMN_PARAM)
+        if not raw:
+            raw = icp.get_param(f'{REPORT_COLUMN_PARAM_PREFIX}{self.env.uid}')
         if not raw and self.user_id:
             raw = icp.get_param(f'{REPORT_COLUMN_PARAM_PREFIX}{self.user_id.id}')
         if raw:
