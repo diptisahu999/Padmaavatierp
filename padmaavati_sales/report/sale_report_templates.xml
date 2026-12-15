@@ -102,17 +102,17 @@
                         </td>
                         <!-- SHIP TO -->
                         <td style="padding:7pt 8pt; border:1pt solid #207e8a;">
-                            <t t-if="doc.partner_shipping_id and doc.partner_shipping_id != doc.partner_id">
-                                <div style="font-weight:bold; font-size:10.5pt;"><span t-out="doc.partner_shipping_id.name"/></div>
-                                <div>
-                                    <span t-if="doc.partner_shipping_id.street" t-out="doc.partner_shipping_id.street"/><br t-if="doc.partner_shipping_id.street"/>
-                                    <span t-if="doc.partner_shipping_id.city" t-out="doc.partner_shipping_id.city"/>
-                                    <span t-if="doc.partner_shipping_id.zip"> - <span t-out="doc.partner_shipping_id.zip"/></span>
-                                    <span t-if="doc.partner_shipping_id.state_id">, <span t-out="doc.partner_shipping_id.state_id.name"/></span>
-                                </div>
-                                <div t-if="doc.partner_shipping_id.vat">GSTIN: <span t-out="doc.partner_shipping_id.vat"/></div>
-                            </t>
-                            <t t-else=""><div style="color:#444;">Same as Billing Address</div></t>
+                            <t t-set="ship_partner" t-value="doc.partner_shipping_id or doc.partner_id"/>
+                            <div style="font-weight:bold; font-size:10.5pt;"><span t-out="ship_partner.name"/></div>
+                            <div>
+                                <span t-if="ship_partner.street" t-out="ship_partner.street"/><br t-if="ship_partner.street"/>
+                                <span t-if="ship_partner.street2" t-out="ship_partner.street2"/><br t-if="ship_partner.street2"/>
+                                <span t-if="ship_partner.city" t-out="ship_partner.city"/>
+                                <span t-if="ship_partner.zip"> - <span t-out="ship_partner.zip"/></span>
+                                <span t-if="ship_partner.state_id">, <span t-out="ship_partner.state_id.name"/></span>
+                            </div>
+                            <div t-if="ship_partner.vat">GSTIN: <span t-out="ship_partner.vat"/></div>
+                            <div t-if="ship_partner.phone">Contact: <span t-out="ship_partner.phone"/></div>
                         </td>
                         <!-- DETAILS -->
                         <td style="padding:5pt 8pt; border:1pt solid #207e8a;">
