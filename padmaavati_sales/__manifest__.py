@@ -9,6 +9,7 @@
         'sale_management',
         'account',
         'stock',
+        'l10n_in',
     ],
     'data': [
         'security/ir.model.access.csv',
@@ -19,6 +20,7 @@
         'views/product_views.xml',
         'views/sale_order_views.xml',
         'views/account_move_views.xml',
+        'views/res_company_views.xml',
         'views/product_image_views.xml',
         'views/sale_order_weight_views.xml',
         'views/sale_order_rates_views.xml',

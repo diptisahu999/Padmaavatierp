@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Custom Paperformat for Padmaavati Sale Documents -->
     <record id="paperformat_padmaavati_sale" model="report.paperformat">
@@ -67,6 +67,9 @@
                             Email: <span t-out="doc.company_id.partner_id.email or 'office.padmavati@gmail.com'"/> |
                             Website: <span t-out="doc.company_id.partner_id.website or 'www.wovensackspare.com'"/> |
                             GSTIN: <span t-out="doc.company_id.vat or '[Enter GSTIN]'"/>
+                            <t t-if="doc.company_id.msme_udyam_no or (doc.company_id.l10n_in_pan_entity_id and doc.company_id.l10n_in_pan_entity_id.msme_number)">
+                                | MSME/UDYAM No.: <span t-out="doc.company_id.msme_udyam_no or doc.company_id.l10n_in_pan_entity_id.msme_number"/>
+                            </t>
                         </div>
                     </td>
                 </tr>
