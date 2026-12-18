@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-Level Reports App Menu -->
+    <menuitem id="menu_padmaavati_reports_root"
+              name="MIS Reports"
+              web_icon="padmaavati_reports,static/description/icon.png"
+              sequence="55"/>
+
+    <!-- 1. Quotation Reports -->
+    <menuitem id="menu_padmaavati_quotation_reports"
+              name="Quotation Reports"
+              parent="menu_padmaavati_reports_root"
+              sequence="10"/>
+
+    <menuitem id="menu_quotation_all"
+              name="All Quotations Report"
+              parent="menu_padmaavati_quotation_reports"
+              action="action_quotation_report_wizard"
+              sequence="1"/>
+
+    <menuitem id="menu_quotation_pending"
+              name="Pending Quotation Report"
+              parent="menu_padmaavati_quotation_reports"
+              action="action_pending_quotation_report_wizard"
+              sequence="2"/>
+
+    <menuitem id="menu_quotation_conversion"
+              name="Quotation-wise SO Conversion"
+              parent="menu_padmaavati_quotation_reports"
+              action="action_quotation_conversion_wizard"
+              sequence="3"/>
+
+    <!-- 2. Sales Order Reports -->
+    <menuitem id="menu_padmaavati_so_reports"
+              name="Sales Order Reports"
+              parent="menu_padmaavati_reports_root"
+              sequence="20"/>
+
+    <menuitem id="menu_so_all"
+              name="All Sales Orders Report"
+              parent="menu_padmaavati_so_reports"
+              action="action_sale_order_report_wizard"
+              sequence="1"/>
+
+    <menuitem id="menu_so_pending"
+              name="Pending Sales Order Report"
+              parent="menu_padmaavati_so_reports"
+              action="action_pending_sale_order_report_wizard"
+              sequence="2"/>
+
+    <menuitem id="menu_so_item_wise"
+              name="Item-wise Sales Order Report"
+              parent="menu_padmaavati_so_reports"
+              action="action_item_wise_sale_order_wizard"
+              sequence="3"/>
+
+    <!-- 3. Master Reports -->
+    <menuitem id="menu_padmaavati_master_reports"
+              name="Master Reports"
+              parent="menu_padmaavati_reports_root"
+              sequence="30"/>
+
+    <menuitem id="menu_party_master_report"
+              name="Party Master Report"
+              parent="menu_padmaavati_master_reports"
+              action="action_party_master_wizard"
+              sequence="1"/>
+
+    <menuitem id="menu_item_master_report"
+              name="Item Master Report (with Photos)"
+              parent="menu_padmaavati_master_reports"
+              action="action_item_master_wizard"
+              sequence="2"/>
+
+    <!-- Shortcuts under Sales -> Reporting -->
+    <menuitem id="menu_sales_reporting_quotation"
+              name="Quotation &amp; Conversion Reports"
+              parent="sale.menu_sale_report"
+              action="action_quotation_report_wizard"
+              sequence="50"/>
+
+    <menuitem id="menu_sales_reporting_so"
+              name="Sales Order Fulfillment Reports"
+              parent="sale.menu_sale_report"
+              action="action_sale_order_report_wizard"
+              sequence="51"/>
+
+    <menuitem id="menu_sales_reporting_party"
+              name="Party Master Report"
+              parent="sale.menu_sale_report"
+              action="action_party_master_wizard"
+              sequence="52"/>
+
+    <menuitem id="menu_sales_reporting_item"
+              name="Item Master Report (with Photos)"
+              parent="sale.menu_sale_report"
+              action="action_item_master_wizard"
+              sequence="53"/>
+</odoo>

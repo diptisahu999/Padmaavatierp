@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_party_master">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc.get_report_data()"/>
+                <div style="font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; color: #111; width: 100%;">
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:8pt;">
+                        <tr>
+                            <td style="background:#a2c7dd; color:#173b5e; font-size:15pt; font-weight:bold; padding:7pt 10pt;">
+                                PADMAAVATI ENGINEERS LLP — PARTY MASTER REPORT
+                            </td>
+                            <td style="background:#173b5e; color:#fff; width:22%; text-align:right; padding:7pt 10pt; font-size:9pt;">
+                                <strong>Total Parties:</strong> <span t-out="data['total_parties']"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width:100%; border-collapse:collapse; font-size:7.5pt;">
+                        <thead>
+                            <tr style="background:#173b5e; color:#fff; font-weight:bold;">
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:3%;">Sr.</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:13%; text-align:left;">Party Name</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:9%;">GSTIN</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:15%; text-align:left;">Billing Address</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:15%; text-align:left;">Shipping Address</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:8%;">Contact Person</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:7%;">Mobile</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:7%;">Phone</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:10%;">Email</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:7%;">State (Code)</th>
+                                <th style="padding:4pt; border:1pt solid #173b5e; width:6%;">City / PIN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="data['rows']" t-as="r">
+                                <tr style="border-bottom:1pt solid #cbd5e1; vertical-align:top;">
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['sr_no']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><strong><span t-out="r['name']"/></strong></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['gstin']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['billing_address']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['shipping_address']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['contact_person']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['mobile']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['phone']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['email']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;">
+                                        <span t-out="r['state']"/> (<span t-out="r['state_code']"/>)
+                                    </td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;">
+                                        <span t-out="r['city']"/> - <span t-out="r['zip']"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
