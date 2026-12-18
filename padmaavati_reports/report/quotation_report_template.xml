@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_quotation_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc.get_report_data()"/>
+                <t t-set="s" t-value="data['summary']"/>
+                <div style="font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #111; width: 100%;">
+                    <!-- Header Banner -->
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:8pt;">
+                        <tr>
+                            <td style="background:#a2c7dd; color:#173b5e; font-size:15pt; font-weight:bold; padding:7pt 10pt;">
+                                PADMAAVATI ENGINEERS LLP — QUOTATION REPORT
+                            </td>
+                            <td style="background:#173b5e; color:#fff; width:28%; text-align:right; padding:7pt 10pt; font-size:9pt;">
+                                <strong>Period:</strong>
+                                <span t-out="doc.date_from.strftime('%d-%b-%Y') if doc.date_from else 'All'"/> to
+                                <span t-out="doc.date_to.strftime('%d-%b-%Y') if doc.date_to else 'All'"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Summary KPI Strip -->
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:8pt; font-size:9pt;">
+                        <tr>
+                            <td style="width:25%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#f8fafc;">
+                                <strong>Total Quotations Created:</strong> <span t-out="s['total_count']"/><br/>
+                                <strong>Total Value:</strong> Rs. <span t-out="s['total_value_fmt']"/>
+                            </td>
+                            <td style="width:25%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#fffbeb;">
+                                <strong>Pending (Draft/Sent):</strong> <span t-out="s['pending_count']"/><br/>
+                                <strong>Pending Value:</strong> Rs. <span t-out="s['pending_value_fmt']"/>
+                            </td>
+                            <td style="width:25%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#f0fdf4;">
+                                <strong>Converted to SO:</strong> <span t-out="s['converted_count']"/><br/>
+                                <strong>Converted Value:</strong> Rs. <span t-out="s['converted_value_fmt']"/>
+                            </td>
+                            <td style="width:25%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#eef2ff;">
+                                <strong>Conversion Rate:</strong> <span t-out="s['conversion_pct']"/>%<br/>
+                                <strong>Cancelled:</strong> <span t-out="s['cancelled_count']"/> (Rs. <span t-out="s['cancelled_value_fmt']"/>)
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Data Table -->
+                    <table style="width:100%; border-collapse:collapse; font-size:8.5pt;">
+                        <thead>
+                            <tr style="background:#173b5e; color:#fff; font-weight:bold;">
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:4%;">Sr.</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:10%;">Quotation No.</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:8%;">Date</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:8%;">Valid Until</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:22%; text-align:left;">Party Name</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:12%;">Status</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:10%; text-align:right;">Total Value (Rs.)</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:10%;">Converted SO</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:8%;">SO Date</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:8%; text-align:right;">SO Value (Rs.)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="data['rows']" t-as="r">
+                                <tr style="border-bottom:1pt solid #cbd5e1;">
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['sr_no']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><strong><span t-out="r['quotation_no']"/></strong></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['date']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['validity_date']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['party']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['status']"/></td>
+                                    <td style="padding:4pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['amount_fmt']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['converted_so']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['so_date']"/></td>
+                                    <td style="padding:4pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['so_value_fmt']"/></td>
+                                </tr>
+                            </t>
+                            <tr style="background:#e2e8f0; font-weight:bold;">
+                                <td colspan="6" style="padding:5pt; text-align:right; border:1pt solid #cbd5e1;">TOTAL</td>
+                                <td style="padding:5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="s['total_value_fmt']"/></td>
+                                <td colspan="2" style="padding:5pt; border:1pt solid #cbd5e1;"></td>
+                                <td style="padding:5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="s['converted_value_fmt']"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

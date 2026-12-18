@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_item_master">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc.get_report_data()"/>
+                <div style="font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; color: #111; width: 100%;">
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:8pt;">
+                        <tr>
+                            <td style="background:#a2c7dd; color:#173b5e; font-size:15pt; font-weight:bold; padding:7pt 10pt;">
+                                PADMAAVATI ENGINEERS LLP — ITEM MASTER REPORT
+                            </td>
+                            <td style="background:#173b5e; color:#fff; width:22%; text-align:right; padding:7pt 10pt; font-size:9pt;">
+                                <strong>Total Items:</strong> <span t-out="data['total_items']"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width:100%; border-collapse:collapse; font-size:8pt;">
+                        <thead>
+                            <tr style="background:#173b5e; color:#fff; font-weight:bold;">
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:4%;">Sr.</th>
+                                <th t-if="data['include_photo']" style="padding:5pt; border:1pt solid #173b5e; width:8%;">Photo</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:10%;">Item / SAP Code</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:9%;">Part No.</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:20%; text-align:left;">Item Name</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:16%; text-align:left;">Description</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:13%;">Category</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:7%;">HSN Code</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:5%;">GST</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:4%;">UoM</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:8%; text-align:right;">Price (Rs.)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="data['rows']" t-as="r">
+                                <tr style="border-bottom:1pt solid #cbd5e1; vertical-align:middle;">
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['sr_no']"/></td>
+                                    <td t-if="data['include_photo']" style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;">
+                                        <t t-if="r['image_b64']">
+                                            <img t-att-src="image_data_uri(r['image_b64'])"
+                                                 style="max-height:42pt; max-width:42pt; object-fit:contain; display:inline-block;"/>
+                                        </t>
+                                    </td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['item_code']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['part_number']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><strong><span t-out="r['name']"/></strong></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['description']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['category']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['hsn_code']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['gst_rate']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['uom']"/></td>
+                                    <td style="padding:4pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['list_price_fmt']"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

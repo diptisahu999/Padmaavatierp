@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Landscape A4 Paperformat for Wide Analytical & Master Reports -->
+    <record id="paperformat_padmaavati_landscape" model="report.paperformat">
+        <field name="name">Padmaavati A4 Landscape Reports</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- 1. Quotation Report -->
+    <record id="action_report_quotation_summary" model="ir.actions.report">
+        <field name="name">Quotation Summary &amp; Conversion Report</field>
+        <field name="model">padmaavati.quotation.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">padmaavati_reports.report_quotation_summary</field>
+        <field name="report_file">padmaavati_reports.report_quotation_summary</field>
+        <field name="paperformat_id" ref="padmaavati_reports.paperformat_padmaavati_landscape"/>
+    </record>
+
+    <!-- 2. Sales Order Report -->
+    <record id="action_report_sale_order_summary" model="ir.actions.report">
+        <field name="name">Sales Order &amp; Fulfillment Report</field>
+        <field name="model">padmaavati.sale.order.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">padmaavati_reports.report_sale_order_summary</field>
+        <field name="report_file">padmaavati_reports.report_sale_order_summary</field>
+        <field name="paperformat_id" ref="padmaavati_reports.paperformat_padmaavati_landscape"/>
+    </record>
+
+    <!-- 3. Party Master Report -->
+    <record id="action_report_party_master" model="ir.actions.report">
+        <field name="name">Party Master Report</field>
+        <field name="model">padmaavati.party.master.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">padmaavati_reports.report_party_master</field>
+        <field name="report_file">padmaavati_reports.report_party_master</field>
+        <field name="paperformat_id" ref="padmaavati_reports.paperformat_padmaavati_landscape"/>
+    </record>
+
+    <!-- 4. Item Master Report (with Photos) -->
+    <record id="action_report_item_master" model="ir.actions.report">
+        <field name="name">Item Master Report (with Photos)</field>
+        <field name="model">padmaavati.item.master.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">padmaavati_reports.report_item_master</field>
+        <field name="report_file">padmaavati_reports.report_item_master</field>
+        <field name="paperformat_id" ref="padmaavati_reports.paperformat_padmaavati_landscape"/>
+    </record>
+</odoo>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_sale_order_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc.get_report_data()"/>
+                <t t-set="s" t-value="data['summary']"/>
+                <div style="font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #111; width: 100%;">
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:8pt;">
+                        <tr>
+                            <td style="background:#a2c7dd; color:#173b5e; font-size:15pt; font-weight:bold; padding:7pt 10pt;">
+                                PADMAAVATI ENGINEERS LLP — SALES ORDER REPORT
+                            </td>
+                            <td style="background:#173b5e; color:#fff; width:30%; text-align:right; padding:7pt 10pt; font-size:9pt;">
+                                <strong>Period:</strong>
+                                <span t-out="doc.date_from.strftime('%d-%b-%Y') if doc.date_from else 'All'"/> to
+                                <span t-out="doc.date_to.strftime('%d-%b-%Y') if doc.date_to else 'All'"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Summary Strip -->
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:8pt; font-size:9pt;">
+                        <tr>
+                            <td style="width:20%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#f8fafc;">
+                                <strong>Records:</strong> <span t-out="s['total_rows']"/>
+                            </td>
+                            <td style="width:20%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#fffbeb;">
+                                <strong>Pending Orders:</strong> <span t-out="s['pending_orders']"/>
+                            </td>
+                            <td style="width:20%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#f0fdf4;">
+                                <strong>Completed Orders:</strong> <span t-out="s['completed_orders']"/>
+                            </td>
+                            <td style="width:20%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#eef2ff;">
+                                <strong>Balance Qty:</strong> <span t-out="'%g' % s['total_balance_qty']"/>
+                            </td>
+                            <td style="width:20%; border:1pt solid #cbd5e1; padding:5pt 8pt; background:#f1f5f9;">
+                                <strong>Total Value:</strong> Rs. <span t-out="s['total_value_fmt']"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width:100%; border-collapse:collapse; font-size:8.5pt;">
+                        <thead>
+                            <tr style="background:#173b5e; color:#fff; font-weight:bold;">
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:4%;">Sr.</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:9%;">SO No.</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:9%;">Date</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:22%; text-align:left;">Party Name</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:10%;">Item Code</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:16%; text-align:left;">Item / Summary</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:6%; text-align:right;">Order Qty</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:6%; text-align:right;">Deliv. Qty</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:6%; text-align:right;">Bal. Qty</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:7%; text-align:right;">Value (Rs.)</th>
+                                <th style="padding:5pt; border:1pt solid #173b5e; width:5%;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="data['rows']" t-as="r">
+                                <tr style="border-bottom:1pt solid #cbd5e1;">
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['sr_no']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><strong><span t-out="r['so_no']"/></strong></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['date']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['party']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['item_code']"/></td>
+                                    <td style="padding:4pt; border:1pt solid #cbd5e1;"><span t-out="r['item_name']"/></td>
+                                    <td style="padding:4pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="'%g' % r['order_qty']"/></td>
+                                    <td style="padding:4pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="'%g' % r['delivered_qty']"/></td>
+                                    <td style="padding:4pt; text-align:right; border:1pt solid #cbd5e1; font-weight:bold;"><span t-out="'%g' % r['balance_qty']"/></td>
+                                    <td style="padding:4pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="r['amount_fmt']"/></td>
+                                    <td style="padding:4pt; text-align:center; border:1pt solid #cbd5e1;"><span t-out="r['status']"/></td>
+                                </tr>
+                            </t>
+                            <tr style="background:#e2e8f0; font-weight:bold;">
+                                <td colspan="6" style="padding:5pt; text-align:right; border:1pt solid #cbd5e1;">TOTAL</td>
+                                <td style="padding:5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="'%g' % s['total_order_qty']"/></td>
+                                <td style="padding:5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="'%g' % s['total_delivered_qty']"/></td>
+                                <td style="padding:5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="'%g' % s['total_balance_qty']"/></td>
+                                <td style="padding:5pt; text-align:right; border:1pt solid #cbd5e1;"><span t-out="s['total_value_fmt']"/></td>
+                                <td style="padding:5pt; border:1pt solid #cbd5e1;"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
