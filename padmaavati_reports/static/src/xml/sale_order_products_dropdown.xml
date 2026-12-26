@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="padmaavati_reports.SaleOrderProductsDropdownField">
+        <div t-if="value"
+             class="padmaavati-products-cell d-flex align-items-center justify-content-between gap-2 w-100"
+             t-on-click.stop="onToggleDropdown"
+             title="Click to view product details (Cost, Available Qty, Weight, Codes)">
+            <span class="text-truncate padmaavati-products-summary" t-esc="value"/>
+            <span class="badge rounded-pill text-bg-light border padmaavati-dropdown-btn flex-shrink-0">
+                <i class="fa fa-caret-down"/>
+            </span>
+        </div>
+        <span t-else="" class="text-muted">-</span>
+    </t>
+
+    <t t-name="padmaavati_reports.SaleOrderProductsPopover">
+        <div class="padmaavati-popover-card">
+            <div class="padmaavati-popover-header d-flex align-items-center justify-content-between px-3 py-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold" t-esc="state.orderName"/>
+                    <span t-if="state.partnerName" class="opacity-75">— <t t-esc="state.partnerName"/></span>
+                    <span class="badge bg-white text-dark ms-1">
+                        <t t-esc="state.lines.length"/> item(s)
+                    </span>
+                </div>
+                <button type="button"
+                        class="btn-close btn-close-white btn-sm"
+                        aria-label="Close"
+                        t-on-click="props.close"/>
+            </div>
+
+            <div class="padmaavati-popover-body p-2">
+                <div t-if="state.loading" class="text-center py-4 text-muted">
+                    <i class="fa fa-spinner fa-spin me-2"/>Loading product details...
+                </div>
+                <div t-elif="state.error" class="alert alert-danger m-2 mb-0">
+                    Unable to load product details.
+                </div>
+                <div t-elif="state.lines.length === 0" class="text-center py-3 text-muted">
+                    No product lines found.
+                </div>
+                <div t-else="" class="table-responsive padmaavati-table-scroll">
+                    <table class="table table-sm table-hover table-bordered align-middle mb-0 padmaavati-popover-table">
+                        <thead>
+                            <tr>
+                                <th class="text-center">#</th>
+                                <th class="text-center">Photo</th>
+                                <th>Product</th>
+                                <th>SAP / Part / HSN</th>
+                                <th class="text-end">Order Qty</th>
+                                <th class="text-end">Delivered</th>
+                                <th class="text-end">Balance</th>
+                                <th class="text-end">Available</th>
+                                <th class="text-end">Forecasted</th>
+                                <th class="text-end">Cost</th>
+                                <th class="text-end">Rate</th>
+                                <th class="text-end">Total Wt</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.lines" t-as="line" t-key="line.sr">
+                                <td class="text-center text-muted" t-esc="line.sr"/>
+                                <td class="text-center">
+                                    <img t-if="line.image_uri"
+                                         t-att-src="line.image_uri"
+                                         class="padmaavati-thumb rounded"/>
+                                    <i t-else="" class="fa fa-cube text-muted"/>
+                                </td>
+                                <td>
+                                    <a href="#"
+                                       t-if="line.product_tmpl_id"
+                                       class="fw-semibold text-decoration-none"
+                                       t-on-click.prevent="() => this.openProduct(line.product_tmpl_id)"
+                                       t-esc="line.name"/>
+                                    <span t-else="" class="fw-semibold" t-esc="line.name"/>
+                                    <div class="small text-muted" t-esc="line.uom"/>
+                                </td>
+                                <td class="small">
+                                    <div><span class="text-muted">SAP:</span> <t t-esc="line.sap_code"/></div>
+                                    <div><span class="text-muted">Part:</span> <t t-esc="line.part_number"/></div>
+                                    <div><span class="text-muted">HSN:</span> <t t-esc="line.hsn_code"/></div>
+                                </td>
+                                <td class="text-end fw-semibold" t-esc="formatNum(line.order_qty, 2)"/>
+                                <td class="text-end" t-esc="formatNum(line.delivered_qty, 2)"/>
+                                <td class="text-end" t-esc="formatNum(line.balance_qty, 2)"/>
+                                <td t-attf-class="text-end fw-bold {{line.qty_available &gt;= line.balance_qty ? 'text-success' : 'text-danger'}}"
+                                    t-esc="formatNum(line.qty_available, 2)"/>
+                                <td class="text-end text-muted" t-esc="formatNum(line.virtual_available, 2)"/>
+                                <td class="text-end">
+                                    <t t-esc="state.currencySymbol"/> <t t-esc="formatNum(line.cost, 2)"/>
+                                </td>
+                                <td class="text-end">
+                                    <t t-esc="state.currencySymbol"/> <t t-esc="formatNum(line.unit_price, 2)"/>
+                                </td>
+                                <td class="text-end" t-esc="formatNum(line.total_weight, 2)"/>
+                                <td class="text-end fw-semibold">
+                                    <t t-esc="state.currencySymbol"/> <t t-esc="formatNum(line.subtotal, 2)"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light fw-bold">
+                                <td colspan="4" class="text-end">TOTAL</td>
+                                <td class="text-end" t-esc="formatNum(totals.orderQty, 2)"/>
+                                <td class="text-end" t-esc="formatNum(totals.delivQty, 2)"/>
+                                <td class="text-end" t-esc="formatNum(totals.balQty, 2)"/>
+                                <td colspan="4"/>
+                                <td class="text-end" t-esc="formatNum(totals.weight, 2)"/>
+                                <td class="text-end">
+                                    <t t-esc="state.currencySymbol"/> <t t-esc="formatNum(totals.subtotal, 2)"/>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

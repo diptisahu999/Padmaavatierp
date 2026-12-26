@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit Quotation / Sales Order List View to expose Image, Products, Quantity, and Total Wt outside -->
+    <record id="sale_order_tree_inherit_padmaavati" model="ir.ui.view">
+        <field name="name">sale.order.list.inherit.padmaavati</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="first_product_image"
+                       string="Image"
+                       widget="image"
+                       options="{'size': [32, 32], 'zoom': True}"
+                       width="44px"
+                       optional="show"/>
+                <field name="product_summary" string="Products" widget="sale_order_products_dropdown" optional="show"/>
+                <field name="total_qty" string="Quantity" sum="Total Qty" optional="show"/>
+                <field name="total_weight" string="Total Wt" sum="Total Wt" optional="show"/>
+                <field name="total_delivered_qty" string="Delivered Qty" sum="Delivered Qty" optional="hide"/>
+                <field name="total_balance_qty" string="Balance Qty" sum="Balance Qty" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

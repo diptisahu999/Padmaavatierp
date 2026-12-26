@@ -1,0 +1,57 @@
+.padmaavati-products-cell {
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: background-color 0.15s ease;
+}
+
+.padmaavati-products-cell:hover {
+    background-color: #eef4fa;
+}
+
+.padmaavati-products-summary {
+    max-width: 280px;
+}
+
+.padmaavati-dropdown-btn {
+    color: #173b5e;
+    font-size: 11px;
+    padding: 2px 6px;
+}
+
+.padmaavati-products-popover {
+    max-width: 92vw !important;
+    width: 1050px;
+    z-index: 1060;
+}
+
+.padmaavati-popover-header {
+    background-color: #173b5e;
+    color: #ffffff;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+}
+
+.padmaavati-table-scroll {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.padmaavati-popover-table {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.padmaavati-popover-table thead th {
+    background-color: #f1f5f9;
+    color: #173b5e;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.padmaavati-thumb {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}

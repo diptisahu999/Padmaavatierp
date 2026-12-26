@@ -21,9 +21,17 @@
         'report/item_master_template.xml',
         'views/res_partner_views.xml',
         'views/product_views.xml',
+        'views/sale_order_views.xml',
         'views/report_wizard_views.xml',
         'views/menu_views.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'padmaavati_reports/static/src/css/sale_order_products_dropdown.css',
+            'padmaavati_reports/static/src/xml/sale_order_products_dropdown.xml',
+            'padmaavati_reports/static/src/js/sale_order_products_dropdown.js',
+        ],
+    },
     'installable': True,
     'application': True,
     'auto_install': False,
