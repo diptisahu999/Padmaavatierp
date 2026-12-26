@@ -20,6 +20,7 @@
         'report/party_master_template.xml',
         'report/item_master_template.xml',
         'views/res_partner_views.xml',
+        'views/product_views.xml',
         'views/report_wizard_views.xml',
         'views/menu_views.xml',
     ],

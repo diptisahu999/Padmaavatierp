@@ -67,11 +67,13 @@ class ItemMasterWizard(models.TransientModel):
 
     def action_view_records(self):
         self.ensure_one()
+        list_view = self.env.ref('padmaavati_reports.view_item_master_product_list')
         return {
             'type': 'ir.actions.act_window',
             'name': 'Item Master',
             'res_model': 'product.template',
-            'view_mode': 'kanban,list,form',
+            'view_mode': 'list,kanban,form',
+            'views': [(list_view.id, 'list'), (False, 'kanban'), (False, 'form')],
             'domain': self._get_domain(),
             'target': 'current',
         }
