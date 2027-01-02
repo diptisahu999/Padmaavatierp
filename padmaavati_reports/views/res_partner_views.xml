@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Add Mobile field to Partner Form -->
     <record id="view_partner_form_inherit_mobile" model="ir.ui.view">
         <field name="name">res.partner.form.inherit.mobile</field>
         <field name="model">res.partner</field>
@@ -11,14 +12,88 @@
         </field>
     </record>
 
+    <!-- Enhance Partner Search View with GSTIN, Mobile, City, PIN, State, Contact Person & Filters -->
     <record id="view_res_partner_filter_inherit_mobile" model="ir.ui.view">
         <field name="name">res.partner.select.inherit.mobile</field>
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_res_partner_filter"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
-                <field name="mobile"/>
+                <field name="vat" string="GSTIN" filter_domain="[('vat', 'ilike', self)]"/>
+                <field name="mobile" string="Mobile"/>
+                <field name="city" string="City" filter_domain="[('city', 'ilike', self)]"/>
+                <field name="zip" string="PIN Code" filter_domain="[('zip', 'ilike', self)]"/>
+                <field name="state_id" string="State"/>
+                <field name="child_ids" string="Contact Person / Address"
+                       filter_domain="['|', '|', ('child_ids.name', 'ilike', self), ('street', 'ilike', self), ('street2', 'ilike', self)]"/>
             </xpath>
+            <xpath expr="//filter[@name='type_company']" position="after">
+                <separator/>
+                <filter string="Top-Level Parties Only" name="main_parties" domain="[('parent_id', '=', False)]"/>
+                <filter string="Has GSTIN" name="has_gstin" domain="[('vat', '!=', False)]"/>
+                <filter string="Missing GSTIN" name="no_gstin" domain="[('vat', '=', False)]"/>
+            </xpath>
+            <xpath expr="//group[@name='group_by']" position="inside">
+                <filter name="group_state" string="State" context="{'group_by': 'state_id'}"/>
+                <filter name="group_city" string="City" context="{'group_by': 'city'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Complete Party Master List View with all required columns -->
+    <record id="view_party_master_list" model="ir.ui.view">
+        <field name="name">res.partner.party.master.list</field>
+        <field name="model">res.partner</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="string">Complete Party Master List</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vat']" position="attributes">
+                <attribute name="string">GSTIN</attribute>
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="party_billing_address" string="Billing Address" optional="show"/>
+                <field name="party_shipping_address" string="Shipping Address" optional="show"/>
+                <field name="party_contact_person" string="Contact Person" optional="show"/>
+                <field name="mobile" string="Mobile No." class="o_force_ltr" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='city']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='state_id']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='state_id']" position="after">
+                <field name="party_state_code" string="State Code" optional="show"/>
+                <field name="zip" string="PIN Code" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='country_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='application_statistics']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Direct Action for Complete Party Master List -->
+    <record id="action_complete_party_master_list" model="ir.actions.act_window">
+        <field name="name">Complete Party Master List</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('padmaavati_reports.view_party_master_list')}),
+            Command.create({'view_mode': 'kanban'}),
+            Command.create({'view_mode': 'form'})]"/>
+        <field name="search_view_id" ref="base.view_res_partner_filter"/>
+        <field name="context">{'search_default_main_parties': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No parties found
+            </p>
         </field>
     </record>
 </odoo>

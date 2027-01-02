@@ -66,11 +66,17 @@
               action="action_party_master_wizard"
               sequence="1"/>
 
+    <menuitem id="menu_party_master_list"
+              name="Complete Party Master List"
+              parent="menu_padmaavati_master_reports"
+              action="action_complete_party_master_list"
+              sequence="2"/>
+
     <menuitem id="menu_item_master_report"
               name="Item Master Report (with Photos)"
               parent="menu_padmaavati_master_reports"
               action="action_item_master_wizard"
-              sequence="2"/>
+              sequence="3"/>
 
     <!-- Shortcuts under Sales -> Reporting -->
     <menuitem id="menu_sales_reporting_quotation"
@@ -91,9 +97,15 @@
               action="action_party_master_wizard"
               sequence="52"/>
 
+    <menuitem id="menu_sales_reporting_party_list"
+              name="Complete Party Master List"
+              parent="sale.menu_sale_report"
+              action="action_complete_party_master_list"
+              sequence="53"/>
+
     <menuitem id="menu_sales_reporting_item"
               name="Item Master Report (with Photos)"
               parent="sale.menu_sale_report"
               action="action_item_master_wizard"
-              sequence="53"/>
+              sequence="54"/>
 </odoo>

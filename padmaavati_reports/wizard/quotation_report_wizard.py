@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields
+from odoo import models, fields, api
 from odoo.addons.padmaavati_sales.models.sale_order import format_inr
 
 
@@ -10,7 +10,34 @@ class QuotationReportWizard(models.TransientModel):
     date_from = fields.Date(string='Date From')
     date_to = fields.Date(string='Date To')
     partner_id = fields.Many2one('res.partner', string='Party / Customer')
+    allowed_product_ids = fields.Many2many(
+        'product.product',
+        compute='_compute_allowed_product_ids',
+    )
     product_id = fields.Many2one('product.product', string='Item / Product')
+
+    @api.depends('partner_id')
+    def _compute_allowed_product_ids(self):
+        Partner = self.env['res.partner']
+        for rec in self:
+            if rec.partner_id:
+                product_ids, _ = Partner._get_party_product_ids(
+                    partner=rec.partner_id,
+                    party_type='customer',
+                    include_purchase=False,
+                    include_invoices=False,
+                )
+                rec.allowed_product_ids = self.env['product.product'].browse(product_ids)
+            else:
+                rec.allowed_product_ids = self.env['product.product'].search([
+                    ('active', '=', True),
+                    ('sale_ok', '=', True),
+                ])
+
+    @api.onchange('partner_id')
+    def _onchange_partner_id(self):
+        if self.product_id and self.product_id not in self.allowed_product_ids:
+            self.product_id = False
     report_mode = fields.Selection([
         ('all', 'All Quotations'),
         ('pending', 'Pending Quotations (Draft / Sent)'),
@@ -49,7 +76,12 @@ class QuotationReportWizard(models.TransientModel):
 
         if self.search_text:
             s = self.search_text.strip()
-            domain += ['|', ('name', 'ilike', s), ('partner_id.name', 'ilike', s)]
+            domain += [
+                '|', '|',
+                ('name', 'ilike', s),
+                ('partner_id.name', 'ilike', s),
+                ('order_line.product_id.name', 'ilike', s),
+            ]
         return domain
 
     def get_report_data(self):
@@ -144,3 +176,40 @@ class QuotationReportWizard(models.TransientModel):
             'url': f'/padmaavati_reports/excel/quotation/{self.id}',
             'target': 'self',
         }
+
+    @api.model
+    def get_filter_suggestions(self, field_name, query='', wizard_vals=None):
+        """Return live dropdown suggestions for Quotation No., Party, or Item search."""
+        if field_name != 'search_text':
+            return []
+        wizard_vals = wizard_vals or {}
+        q = (query or '').strip()
+        q_lower = q.lower()
+        dom = []
+        mode = wizard_vals.get('report_mode')
+        if mode == 'pending':
+            dom.append(('state', 'in', ('draft', 'sent')))
+        elif mode == 'converted':
+            dom.append(('state', '=', 'sale'))
+        elif mode == 'cancelled':
+            dom.append(('state', '=', 'cancel'))
+        if wizard_vals.get('partner_id'):
+            dom.append(('partner_id', '=', int(wizard_vals['partner_id'])))
+        if wizard_vals.get('product_id'):
+            dom.append(('order_line.product_id', '=', int(wizard_vals['product_id'])))
+        if q:
+            dom += ['|', '|', ('name', 'ilike', q), ('partner_id.name', 'ilike', q), ('order_line.product_id.name', 'ilike', q)]
+
+        orders = self.env['sale.order'].search(dom, order='date_order desc, id desc', limit=30)
+        seen = set()
+        results = []
+        for o in orders:
+            if o.name and o.name not in seen and (not q_lower or q_lower in o.name.lower()):
+                seen.add(o.name)
+                results.append({'value': o.name, 'label': f'{o.name} — {o.partner_id.name or ""}'})
+            if o.partner_id and o.partner_id.name and o.partner_id.name not in seen and (not q_lower or q_lower in o.partner_id.name.lower()):
+                seen.add(o.partner_id.name)
+                results.append({'value': o.partner_id.name, 'label': f'{o.partner_id.name} (Party)'})
+            if len(results) >= 25:
+                break
+        return results[:25]

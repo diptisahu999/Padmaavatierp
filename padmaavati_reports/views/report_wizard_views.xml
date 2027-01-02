@@ -10,13 +10,14 @@
                     <group string="Filters">
                         <field name="report_mode"/>
                         <field name="group_by"/>
-                        <field name="partner_id"/>
-                        <field name="product_id"/>
+                        <field name="partner_id" placeholder="Type A-Z to select Party..." options="{'no_create': True, 'no_open': True}"/>
+                        <field name="allowed_product_ids" invisible="1"/>
+                        <field name="product_id" domain="[('id', 'in', allowed_product_ids)]" placeholder="Type A-Z to select Item..." options="{'no_create': True, 'no_open': True}"/>
                     </group>
                     <group string="Date Range &amp; Search">
                         <field name="date_from"/>
                         <field name="date_to"/>
-                        <field name="search_text" placeholder="Search Quotation No. or Party..."/>
+                        <field name="search_text" widget="padmaavati_autocomplete_char" placeholder="Search Quotation No. or Party..."/>
                     </group>
                 </group>
                 <footer>
@@ -39,13 +40,14 @@
                     <group string="Filters">
                         <field name="report_mode"/>
                         <field name="group_by"/>
-                        <field name="partner_id"/>
-                        <field name="product_id"/>
+                        <field name="partner_id" placeholder="Type A-Z to select Party..." options="{'no_create': True, 'no_open': True}"/>
+                        <field name="allowed_product_ids" invisible="1"/>
+                        <field name="product_id" domain="[('id', 'in', allowed_product_ids)]" placeholder="Type A-Z to select Item..." options="{'no_create': True, 'no_open': True}"/>
                     </group>
                     <group string="Date Range &amp; Search">
                         <field name="date_from"/>
                         <field name="date_to"/>
-                        <field name="search_text" placeholder="Search SO No., Party, or Item..."/>
+                        <field name="search_text" widget="padmaavati_autocomplete_char" placeholder="Search SO No., Party, or Item..."/>
                     </group>
                 </group>
                 <footer>
@@ -67,11 +69,23 @@
                 <group>
                     <group string="Filters">
                         <field name="party_type"/>
+                        <field name="allowed_partner_ids" invisible="1"/>
+                        <field name="partner_id"
+                               domain="[('id', 'in', allowed_partner_ids)]"
+                               placeholder="Type A-Z to select Party Name..."
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="allowed_product_ids" invisible="1"/>
+                        <field name="product_id"
+                               domain="[('id', 'in', allowed_product_ids)]"
+                               placeholder="Type A-Z to filter by Party's Sale/Purchase Item..."
+                               options="{'no_create': True, 'no_open': True}"/>
                         <field name="state_id"/>
-                        <field name="city" placeholder="Filter by City..."/>
+                        <field name="city" widget="padmaavati_autocomplete_char" placeholder="Filter by City..."/>
                     </group>
-                    <group string="Search">
-                        <field name="search_text" placeholder="Name, GSTIN, Email, Mobile, Phone..."/>
+                    <group string="Date Range &amp; Search">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="search_text" widget="padmaavati_autocomplete_char" placeholder="Name, GSTIN, Email, Mobile, Phone..."/>
                     </group>
                 </group>
                 <footer>
@@ -93,11 +107,23 @@
                 <group>
                     <group string="Filters">
                         <field name="categ_id"/>
-                        <field name="hsn_code" placeholder="Filter by HSN Code..."/>
+                        <field name="allowed_product_tmpl_ids" invisible="1"/>
+                        <field name="product_tmpl_id"
+                               domain="[('id', 'in', allowed_product_tmpl_ids)]"
+                               placeholder="Type A-Z to select Item..."
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="allowed_partner_ids" invisible="1"/>
+                        <field name="partner_id"
+                               domain="[('id', 'in', allowed_partner_ids)]"
+                               placeholder="Type A-Z to filter by Party..."
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="hsn_code" widget="padmaavati_autocomplete_char" placeholder="Filter by HSN Code..."/>
                         <field name="include_photo"/>
                     </group>
-                    <group string="Search">
-                        <field name="search_text" placeholder="Item Name, Code, SAP Code, Part No..."/>
+                    <group string="Date Range &amp; Search">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="search_text" widget="padmaavati_autocomplete_char" placeholder="Item Name, Code, SAP Code, Part No..."/>
                     </group>
                 </group>
                 <footer>

@@ -30,6 +30,8 @@
             'padmaavati_reports/static/src/css/sale_order_products_dropdown.css',
             'padmaavati_reports/static/src/xml/sale_order_products_dropdown.xml',
             'padmaavati_reports/static/src/js/sale_order_products_dropdown.js',
+            'padmaavati_reports/static/src/xml/filter_autocomplete_field.xml',
+            'padmaavati_reports/static/src/js/filter_autocomplete_field.js',
         ],
     },
     'installable': True,

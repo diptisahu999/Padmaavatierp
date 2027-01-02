@@ -55,3 +55,9 @@
     height: 34px;
     object-fit: contain;
 }
+
+.padmaavati-autocomplete-menu {
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 1060;
+}

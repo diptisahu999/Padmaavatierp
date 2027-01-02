@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields
+from odoo import models, fields, api
 from odoo.addons.padmaavati_sales.models.sale_order import format_inr
 
 
@@ -8,18 +8,95 @@ class ItemMasterWizard(models.TransientModel):
     _description = 'Item Master Report (with Photos) Wizard'
 
     categ_id = fields.Many2one('product.category', string='Item Group / Category')
+    allowed_product_tmpl_ids = fields.Many2many(
+        'product.template',
+        compute='_compute_allowed_product_tmpl_ids',
+    )
+    product_tmpl_id = fields.Many2one(
+        'product.template',
+        string='Item / Product',
+        help='Type A-Z to search and select a specific item',
+    )
+    allowed_partner_ids = fields.Many2many(
+        'res.partner',
+        compute='_compute_allowed_partner_ids',
+    )
+    partner_id = fields.Many2one(
+        'res.partner',
+        string='Party / Customer',
+        help='Shows only parties linked via purchases or sales to the selected item/category',
+    )
     hsn_code = fields.Char(string='HSN Code')
+    date_from = fields.Date(string='Date From')
+    date_to = fields.Date(string='Date To')
     include_photo = fields.Boolean(string='Include Item Photos', default=True)
     search_text = fields.Char(string='Search (Item Name / Code / SAP / Part No.)')
+
+    @api.depends('categ_id', 'partner_id')
+    def _compute_allowed_product_tmpl_ids(self):
+        Partner = self.env['res.partner']
+        for rec in self:
+            dom = [('active', '=', True)]
+            if rec.categ_id:
+                dom.append(('categ_id', 'child_of', rec.categ_id.id))
+            if rec.partner_id:
+                _, tmpl_ids = Partner._get_party_product_ids(
+                    partner=rec.partner_id,
+                    party_type='all',
+                )
+                dom.append(('id', 'in', tmpl_ids))
+            rec.allowed_product_tmpl_ids = self.env['product.template'].search(dom, order='name asc')
+
+    @api.depends('categ_id', 'product_tmpl_id')
+    def _compute_allowed_partner_ids(self):
+        Partner = self.env['res.partner']
+        for rec in self:
+            partner_ids = Partner._get_item_party_ids(
+                product_tmpl=rec.product_tmpl_id,
+                categ=rec.categ_id,
+            )
+            rec.allowed_partner_ids = Partner.browse(partner_ids)
+
+    @api.onchange('categ_id')
+    def _onchange_categ_id(self):
+        if self.product_tmpl_id and self.product_tmpl_id not in self.allowed_product_tmpl_ids:
+            self.product_tmpl_id = False
+        if self.partner_id and self.partner_id not in self.allowed_partner_ids:
+            self.partner_id = False
+
+    @api.onchange('product_tmpl_id')
+    def _onchange_product_tmpl_id(self):
+        if self.partner_id and self.partner_id not in self.allowed_partner_ids:
+            self.partner_id = False
+
+    @api.onchange('partner_id')
+    def _onchange_partner_id(self):
+        if self.product_tmpl_id and self.product_tmpl_id not in self.allowed_product_tmpl_ids:
+            self.product_tmpl_id = False
 
     def _get_domain(self):
         self.ensure_one()
         domain = [('active', '=', True)]
         if self.categ_id:
             domain.append(('categ_id', 'child_of', self.categ_id.id))
+        if self.product_tmpl_id:
+            domain.append(('id', '=', self.product_tmpl_id.id))
+        if self.partner_id:
+            _, tmpl_ids = self.env['res.partner']._get_party_product_ids(
+                partner=self.partner_id,
+                party_type='all',
+            )
+            domain.append(('id', 'in', tmpl_ids))
+        if self.date_from:
+            domain.append(('create_date', '>=', f'{self.date_from} 00:00:00'))
+        if self.date_to:
+            domain.append(('create_date', '<=', f'{self.date_to} 23:59:59'))
         if self.hsn_code:
             h = self.hsn_code.strip()
-            domain += ['|', ('hsn_code', 'ilike', h), ('l10n_in_hsn_code', 'ilike', h)]
+            if 'l10n_in_hsn_code' in self.env['product.template']._fields:
+                domain += ['|', ('hsn_code', 'ilike', h), ('l10n_in_hsn_code', 'ilike', h)]
+            else:
+                domain.append(('hsn_code', 'ilike', h))
         if self.search_text:
             s = self.search_text.strip()
             domain += [
@@ -89,3 +166,57 @@ class ItemMasterWizard(models.TransientModel):
             'url': f'/padmaavati_reports/excel/item/{self.id}',
             'target': 'self',
         }
+
+    @api.model
+    def get_filter_suggestions(self, field_name, query='', wizard_vals=None):
+        """Return live dropdown suggestions for HSN Code and Search text filters."""
+        wizard_vals = wizard_vals or {}
+        q = (query or '').strip()
+        q_lower = q.lower()
+        dom = [('active', '=', True)]
+        if wizard_vals.get('categ_id'):
+            dom.append(('categ_id', 'child_of', int(wizard_vals['categ_id'])))
+        if wizard_vals.get('product_tmpl_id'):
+            dom.append(('id', '=', int(wizard_vals['product_tmpl_id'])))
+        if wizard_vals.get('partner_id'):
+            partner = self.env['res.partner'].browse(int(wizard_vals['partner_id']))
+            _, tmpl_ids = self.env['res.partner']._get_party_product_ids(partner=partner, party_type='all')
+            dom.append(('id', 'in', tmpl_ids))
+
+        products = self.env['product.template'].search(dom, order='name asc')
+        has_l10n_hsn = 'l10n_in_hsn_code' in self.env['product.template']._fields
+
+        if field_name == 'hsn_code':
+            counts = {}
+            for p in products:
+                for code in filter(None, [p.hsn_code, p.l10n_in_hsn_code if has_l10n_hsn else False]):
+                    code_str = code.strip()
+                    if not q_lower or q_lower in code_str.lower():
+                        counts[code_str] = counts.get(code_str, 0) + 1
+            return [
+                {'value': code, 'label': f'{code} ({cnt} item{"s" if cnt > 1 else ""})'}
+                for code, cnt in sorted(counts.items())[:25]
+            ]
+
+        if field_name == 'search_text':
+            seen = set()
+            results = []
+            for p in products:
+                candidates = [
+                    (p.name, p.name),
+                    (p.sap_code, f'{p.sap_code} — {p.name} (SAP)'),
+                    (p.default_code, f'{p.default_code} — {p.name} (Ref)'),
+                    (p.part_number, f'{p.part_number} — {p.name} (Part No.)'),
+                    (p.hsn_code, f'{p.hsn_code} — {p.name} (HSN)'),
+                ]
+                for val, label in candidates:
+                    if not val:
+                        continue
+                    v = val.strip()
+                    if v not in seen and (not q_lower or q_lower in v.lower() or q_lower in (p.name or '').lower()):
+                        seen.add(v)
+                        results.append({'value': v, 'label': label})
+                        if len(results) >= 25:
+                            return results
+            return results
+        return []

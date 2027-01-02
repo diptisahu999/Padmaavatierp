@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="padmaavati_reports.PadmaavatiAutocompleteCharField">
+        <AutoComplete
+            id="props.id"
+            value="value"
+            placeholder="props.placeholder"
+            sources="sources"
+            searchOnInputClick="true"
+            inputDebounceDelay="150"
+            onChange.bind="onChange"
+            onBlur.bind="onBlur"
+            menuCssClass="'padmaavati-autocomplete-menu'"
+            class="'w-100'"
+        />
+    </t>
+
+</templates>
