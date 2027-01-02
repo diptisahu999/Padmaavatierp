@@ -70,6 +70,7 @@
               name="Complete Party Master List"
               parent="menu_padmaavati_master_reports"
               action="action_complete_party_master_list"
+              active="False"
               sequence="2"/>
 
     <menuitem id="menu_item_master_report"
@@ -101,6 +102,7 @@
               name="Complete Party Master List"
               parent="sale.menu_sale_report"
               action="action_complete_party_master_list"
+              active="False"
               sequence="53"/>
 
     <menuitem id="menu_sales_reporting_item"
